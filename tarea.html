@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verificador Léxico — Expresiones Regulares (JS)</title>
+  <style>
+    :root{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+    body{background:#f7fafc;color:#0f172a;padding:28px;}
+    .card{max-width:820px;margin:18px auto;padding:20px;border-radius:12px;background:#fff;box-shadow:0 6px 18px rgba(2,6,23,0.08);} 
+    h1{font-size:20px;margin:0 0 8px}
+    p.lead{margin:0 0 18px;color:#475569}
+    .row{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    input[type=text]{flex:1;padding:10px 12px;border:2px solid #e6eef8;border-radius:8px;font-size:15px}
+    button{padding:10px 14px;border-radius:10px;border:0;background:#0ea5a4;color:white;cursor:pointer}
+    .btn-secondary{background:#2563eb}
+    .output{margin-top:8px;padding:10px;border-radius:8px;font-weight:600}
+    .ok{background:#ecfdf5;color:#065f46;border:1px solid #bbf7d0}
+    .bad{background:#fff1f2;color:#7f1d1d;border:1px solid #fecaca}
+    small{display:block;margin-top:6px;color:#64748b}
+    code{background:#f1f5f9;padding:2px 6px;border-radius:6px}
+    .examples{margin-top:10px;font-size:14px;color:#334155}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Verificador Léxico con Expresiones Regulares (JavaScript)</h1>
+    <p class="lead">________________________________________________________</p>
+
+    <!-- EMAIL -->
+    <label for="email">1) Correo institucional</label>
+    <div class="row">
+      <input id="email" type="text" placeholder="ejemplo: juan12@curnvirtual.edu.co o a.lopez@curn.edu.co" />
+      <button id="checkEmail">Verificar</button>
+    </div>
+    <div id="outEmail" class="output" style="display:none"></div>
+    <div class="examples"><strong>Ejemplos válidos:</strong> <code>maria01@curnvirtual.edu.co</code>, <code>a.perez@curn.edu.co</code></div>
+
+    <hr/>
+
+    <!-- HEX -->
+    <label for="hex">2) Número hexadecimal</label>
+    <div class="row">
+      <input id="hex" type="text" placeholder="#FFF o #1a2b3c" />
+      <button id="checkHex" class="btn-secondary">Verificar</button>
+    </div>
+    <div id="outHex" class="output" style="display:none"></div>
+
+    <hr/>
+
+    <!-- DECIMAL -->
+    <label for="dec">3) Número decimal (coma) entre 0,0 y 5,0</label>
+    <div class="row">
+      <input id="dec" type="text" placeholder="ejemplo: 0,0  o  4,75  o  5,0" />
+      <button id="checkDec">Verificar</button>
+    </div>
+    <div id="outDec" class="output" style="display:none"></div>
+
+    <hr/>
+
+    <p style="font-size:13px;color:#475569">Info: Trabajo hecho por Rafael Altahona - Trabajo Compiladores.</p>
+  </div>
+
+  <script>
+    // Expresiones regulares
+    // 1) Correo institucional (dos alternativas)
+    const reEmail = new RegExp('^(?:[a-z]+[0-9]{1,2}@curnvirtual\\.edu\\.co|[aeiou][a-z]+(?:[._][a-z]+)+@curn\\.edu\\.co)$');
+
+    // 2) Hexadecimal (# + 3 o 6 hex digits)
+    const reHex = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
+
+    // 3) Decimal con coma entre 0,0 y 5,0 inclusive.
+    const reDec = /^(?:[0-4],[0-9]+|5,0)$/;
+
+    // Helpers para mostrar resultados
+    function showOutput(el, ok, message) {
+      el.style.display = 'block';
+      el.className = 'output ' + (ok ? 'ok' : 'bad');
+      el.textContent = message;
+    }
+
+    document.getElementById('checkEmail').addEventListener('click', () => {
+      const val = document.getElementById('email').value.trim();
+      const out = document.getElementById('outEmail');
+      if (!val) return showOutput(out, false, 'Ingrese un correo para verificar.');
+      if (reEmail.test(val)) {
+        showOutput(out, true, 'Correo válido ✅');
+      } else {
+        showOutput(out, false, 'Correo inválido ❌ — Revisar formato y dominio.');
+      }
+    });
+
+    document.getElementById('checkHex').addEventListener('click', () => {
+      const val = document.getElementById('hex').value.trim();
+      const out = document.getElementById('outHex');
+      if (!val) return showOutput(out, false, 'Ingrese un valor hexadecimal.');
+      if (reHex.test(val)) {
+        showOutput(out, true, 'Hex válido ✅');
+      } else {
+        showOutput(out, false, 'Hex inválido ❌ — Debe empezar con # y tener 3 o 6 dígitos hexadecimales.');
+      }
+    });
+
+    document.getElementById('checkDec').addEventListener('click', () => {
+      const val = document.getElementById('dec').value.trim();
+      const out = document.getElementById('outDec');
+      if (!val) return showOutput(out, false, 'Ingrese un número decimal con coma.');
+      if (reDec.test(val)) {
+        showOutput(out, true, 'Decimal válido ✅');
+      } else {
+        showOutput(out, false, 'Decimal inválido ❌ — Debe estar entre 0,0 y 5,0 y usar coma como separador.');
+      }
+    });
+
+    // (opcional) permitir Enter en el input para activar el botón correspondiente
+    document.getElementById('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('checkEmail').click(); });
+    document.getElementById('hex').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('checkHex').click(); });
+    document.getElementById('dec').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('checkDec').click(); });
+
+    // Debug: exponer las regex en la consola
+    console.log('Regex email:', reEmail);
+    console.log('Regex hex: ', reHex);
+    console.log('Regex dec: ', reDec);
+  </script>
+</body>
+</html>
